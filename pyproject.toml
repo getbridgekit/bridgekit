@@ -31,7 +31,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-openai = ["openai>=1.0.0"]
+openai = ["openai>=1.45.0"]
 gemini = ["google-generativeai>=0.3.0"]
 ollama = ["ollama>=0.3.0"]
 openrouter = ["openai>=1.0.0"]
