@@ -1,4 +1,5 @@
 import os
+import re
 from enum import Enum
 from typing import Optional
 
@@ -92,7 +93,7 @@ def parse_provider(provider: Optional[str] = None, model: Optional[str] = None) 
         # Infer provider from model name
         if model.startswith("claude"):
             return Provider.ANTHROPIC
-        elif model.startswith("gpt"):
+        elif model.startswith(("gpt", "chatgpt")) or re.match(r"o[0-9]", model):
             return Provider.OPENAI
         elif model.startswith("gemini"):
             return Provider.GEMINI

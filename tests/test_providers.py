@@ -23,8 +23,15 @@ class TestParseProvider:
     def test_infer_anthropic_from_model(self):
         assert parse_provider(model="claude-opus-4-6") == Provider.ANTHROPIC
 
-    def test_infer_openai_from_model(self):
-        assert parse_provider(model="gpt-4o") == Provider.OPENAI
+    @pytest.mark.parametrize("model", ["gpt-4o", "o3", "o4-mini", "chatgpt-4o-latest"])
+    def test_infer_openai_from_model(self, model):
+        assert parse_provider(model=model) == Provider.OPENAI
+
+    def test_other_o_prefix_does_not_infer_openai(self):
+        assert parse_provider(model="orca") == Provider.ANTHROPIC
+
+    def test_vendor_qualified_o_series_infers_openrouter(self):
+        assert parse_provider(model="openai/o3") == Provider.OPENROUTER
 
     def test_infer_gemini_from_model(self):
         assert parse_provider(model="gemini-1.5-pro") == Provider.GEMINI
