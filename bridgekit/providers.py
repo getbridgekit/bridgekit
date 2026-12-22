@@ -41,6 +41,9 @@ class AnthropicClient(BaseProviderClient):
 class OpenAIClient(BaseProviderClient):
     """OpenAI provider client."""
 
+    # GPT-5 and newer models reject the older `max_tokens` parameter.
+    max_tokens_param = "max_completion_tokens"
+
     def __init__(self, api_key: str, base_url: str = None):
         super().__init__(api_key)
         import openai
@@ -59,7 +62,7 @@ class OpenAIClient(BaseProviderClient):
         response = self.client.chat.completions.create(
             model=model,
             messages=messages,
-            max_tokens=max_tokens
+            **{self.max_tokens_param: max_tokens}
         )
         
         return response.choices[0].message.content
@@ -114,6 +117,8 @@ class OllamaClient(BaseProviderClient):
 
 class OpenRouterClient(OpenAIClient):
     """OpenRouter provider client. OpenAI-compatible API routing to many models, including free tiers."""
+
+    max_tokens_param = "max_tokens"
 
     def __init__(self, api_key: str):
         super().__init__(api_key, base_url="https://openrouter.ai/api/v1")

@@ -5,7 +5,7 @@ import pytest
 from unittest.mock import MagicMock, patch
 
 from bridgekit.config import parse_provider, require_api_key, Provider
-from bridgekit.providers import OllamaClient, OpenRouterClient, create_client
+from bridgekit.providers import OllamaClient, OpenAIClient, OpenRouterClient, create_client
 
 
 class TestParseProvider:
@@ -160,6 +160,32 @@ def _fake_openai_module():
     fake_module = types.ModuleType("openai")
     fake_module.OpenAI = MagicMock()
     return fake_module
+
+
+class TestOpenAIClient:
+    """OpenAIClient sends max_completion_tokens, which GPT-5 and newer models require."""
+
+    def test_create_message_sends_max_completion_tokens(self):
+        fake_openai = _fake_openai_module()
+        mock_response = MagicMock()
+        mock_response.choices[0].message.content = "response text"
+        mock_client_instance = MagicMock()
+        mock_client_instance.chat.completions.create.return_value = mock_response
+        fake_openai.OpenAI.return_value = mock_client_instance
+
+        with patch.dict(sys.modules, {"openai": fake_openai}):
+            client = OpenAIClient(api_key="openai-test-key")
+            result = client.create_message("system prompt", "user message", model="gpt-5.5", max_tokens=100)
+
+        assert result == "response text"
+        mock_client_instance.chat.completions.create.assert_called_once_with(
+            model="gpt-5.5",
+            messages=[
+                {"role": "system", "content": "system prompt"},
+                {"role": "user", "content": "user message"}
+            ],
+            max_completion_tokens=100
+        )
 
 
 class TestOpenRouterClient:

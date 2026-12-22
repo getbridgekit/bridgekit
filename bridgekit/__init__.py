@@ -5,5 +5,5 @@ from .redteam import redteam
 from .compare import compare
 from .summarize import summarize
 
-__version__ = "0.3.12"
+__version__ = "0.3.13"
 __all__ = ["evaluate", "ask", "plan", "redteam", "compare", "summarize"]
