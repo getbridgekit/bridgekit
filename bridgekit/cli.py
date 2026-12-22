@@ -7,9 +7,25 @@ from .redteam import redteam
 from .search import ask
 
 
+def _positive_int(value: str) -> int:
+    try:
+        parsed = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"invalid int value: {value!r}") from exc
+    if parsed <= 0:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return parsed
+
+
 def _add_provider_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--provider", help='AI provider: "anthropic", "openai", "gemini", "ollama", or "openrouter"')
     parser.add_argument("--model", help="Specific model to use (e.g. claude-opus-4-8, gpt-4o)")
+    parser.add_argument(
+        "--max-tokens",
+        type=_positive_int,
+        default=1024,
+        help="Maximum tokens in the response (default: 1024)",
+    )
 
 
 def _cmd_plan(args: argparse.Namespace) -> None:
@@ -19,6 +35,7 @@ def _cmd_plan(args: argparse.Namespace) -> None:
         goal=args.goal,
         provider=args.provider,
         model=args.model,
+        max_tokens=args.max_tokens,
     )
     print(result)
 
@@ -28,6 +45,7 @@ def _cmd_review(args: argparse.Namespace) -> None:
         text=args.text,
         provider=args.provider,
         model=args.model,
+        max_tokens=args.max_tokens,
     )
     print(result)
 
@@ -38,6 +56,7 @@ def _cmd_redteam(args: argparse.Namespace) -> None:
         stakeholder=args.stakeholder,
         provider=args.provider,
         model=args.model,
+        max_tokens=args.max_tokens,
     )
     print(result)
 
@@ -52,6 +71,7 @@ def _cmd_search(args: argparse.Namespace) -> None:
         text=args.text,
         provider=args.provider,
         model=args.model,
+        max_tokens=args.max_tokens,
     )
     print(result)
 
