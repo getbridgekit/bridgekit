@@ -448,7 +448,7 @@ BRIDGEKIT ANALYSIS REVIEW
 ...
 ```
 
-Both providers are called in parallel, so the total wait time is the slower of the two — not the sum. The synthesis summary is a third sequential call made after both outputs are ready.
+Both providers are called in parallel, so the total wait time is the slower of the two — not the sum. The synthesis summary is a third sequential call made after both outputs are ready. It uses Anthropic's default model when Anthropic is selected. Otherwise, it uses the first selected provider and that provider's comparison model.
 
 ---
 
