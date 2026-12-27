@@ -72,6 +72,22 @@ export OPENROUTER_API_KEY=your_key_here
 
 ---
 
+## Command line
+
+The Python package installs the `bridgekit` command. After setting up a provider above,
+try these examples in a terminal:
+
+```bash
+bridgekit plan "Did free shipping increase orders?" --data "Weekly orders by region" --goal "hypothesis testing"
+bridgekit review "Orders rose 8% after we introduced free shipping, so the policy worked."
+bridgekit redteam "We should offer free shipping in every region." --stakeholder "VP of Finance"
+bridgekit search "When did the pilot start?" --text "The free shipping pilot began in May."
+```
+
+To search a folder of documents, replace `--text "…"` with `--source ./reports`.
+All four commands accept `--provider`, `--model` and `--max-tokens` (default 1024).
+Run `bridgekit plan --help` or substitute another command to see its options.
+
 ## Getting Started
 
 Set your API key before launching Jupyter:
