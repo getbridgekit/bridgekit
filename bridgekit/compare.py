@@ -131,6 +131,8 @@ def compare(
     results = [results_map[0], results_map[1]]
     try:
         summary = _synthesize(results)
+        if not summary or not summary.strip():
+            summary = "The model returned no text for the summary."
     except Exception as exc:
         # Provider error bodies can include request data or credentials.
         summary = f"Summary could not be generated ({type(exc).__name__})."

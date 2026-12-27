@@ -211,6 +211,19 @@ class TestCompareSynthesis:
                     compare("Some analysis.")
         create.assert_not_called()
 
+    @pytest.mark.parametrize("summary", [None, "", "   "])
+    def test_empty_summary_preserves_both_outputs(self, summary):
+        from bridgekit.compare import compare
+
+        with patch("bridgekit.compare._call_tool", side_effect=_make_call_tool_side_effect(DEFAULT_RESPONSES)):
+            with patch("bridgekit.compare.create_message", return_value=summary):
+                result = compare("Some analysis.")
+
+        summary_section = result.split("SUMMARY", 1)[1].split(FAKE_ANTHROPIC, 1)[0]
+        assert "model returned no text" in summary_section.lower()
+        assert FAKE_ANTHROPIC in result
+        assert FAKE_OPENAI in result
+
     def test_synthesis_uses_selected_provider_and_model_without_anthropic(self):
         from bridgekit.compare import compare
         from bridgekit.config import Provider
