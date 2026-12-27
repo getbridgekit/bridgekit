@@ -96,6 +96,7 @@ def compare(
 
     Returns:
         A summary of key differences followed by both full outputs with provider headers.
+        If synthesis fails, the summary section reports the error type.
     """
     if not text or not text.strip():
         raise ValueError("Text cannot be empty.")
@@ -128,5 +129,9 @@ def compare(
             results_map[idx] = (provider, model, output)
 
     results = [results_map[0], results_map[1]]
-    summary = _synthesize(results)
+    try:
+        summary = _synthesize(results)
+    except Exception as exc:
+        # Provider error bodies can include request data or credentials.
+        summary = f"Summary could not be generated ({type(exc).__name__})."
     return _format_output(tool, summary, results)
