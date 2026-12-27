@@ -191,6 +191,26 @@ class TestCompareDefaultProviders:
 
 
 class TestCompareSynthesis:
+    def test_summary_failure_preserves_both_outputs(self):
+        from bridgekit.compare import compare
+
+        with patch("bridgekit.compare._call_tool", side_effect=_make_call_tool_side_effect(DEFAULT_RESPONSES)):
+            with patch("bridgekit.compare.create_message", side_effect=RuntimeError("private response body")):
+                result = compare("Some analysis.")
+
+        assert "Summary could not be generated (RuntimeError)." in result
+        assert "private response body" not in result
+        assert result.index("SUMMARY") < result.index(FAKE_ANTHROPIC) < result.index(FAKE_OPENAI)
+
+    def test_analysis_failure_still_raises(self):
+        from bridgekit.compare import compare
+
+        with patch("bridgekit.compare._call_tool", side_effect=RuntimeError("analysis failed")):
+            with patch("bridgekit.compare.create_message") as create:
+                with pytest.raises(RuntimeError, match="analysis failed"):
+                    compare("Some analysis.")
+        create.assert_not_called()
+
     def test_synthesis_uses_selected_provider_and_model_without_anthropic(self):
         from bridgekit.compare import compare
         from bridgekit.config import Provider
