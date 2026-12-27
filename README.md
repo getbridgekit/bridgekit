@@ -1,14 +1,17 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/getbridgekit/bridgekit/main/assets/logo.png" alt="Bridgekit" width="200"/>
+  <img src="https://raw.githubusercontent.com/getbridgekit/bridgekit/main/assets/banner.png" alt="Bridgekit: AI tools that make you a better data scientist, not a redundant one." width="100%"/>
+</p>
+
+<p align="center">
+  <a href="https://pypi.org/project/bridgekit/"><img src="https://img.shields.io/pypi/v/bridgekit?color=68d1bf&labelColor=121b2c" alt="PyPI version"/></a>
+  <a href="https://pypi.org/project/bridgekit/"><img src="https://img.shields.io/badge/python-3.9%2B-68d1bf?labelColor=121b2c" alt="Python 3.9+"/></a>
+  <a href="https://github.com/getbridgekit/bridgekit/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/getbridgekit/bridgekit/tests.yml?branch=main&label=tests&labelColor=121b2c" alt="Tests"/></a>
+  <a href="https://pypi.org/project/bridgekit/"><img src="https://img.shields.io/pypi/dm/bridgekit?color=68d1bf&labelColor=121b2c" alt="Downloads"/></a>
+  <a href="https://github.com/getbridgekit/bridgekit/blob/main/LICENSE"><img src="https://img.shields.io/pypi/l/bridgekit?color=68d1bf&labelColor=121b2c" alt="License"/></a>
+  <a href="https://github.com/getbridgekit/bridgekit/blob/main/CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-68d1bf?labelColor=121b2c" alt="PRs welcome"/></a>
 </p>
 
 # Bridgekit
-
-**AI tools that make you a better data scientist, not a redundant one.**
-
-[![PyPI](https://img.shields.io/pypi/v/bridgekit)](https://pypi.org/project/bridgekit/)
-[![Downloads](https://img.shields.io/pypi/dm/bridgekit)](https://pypi.org/project/bridgekit/)
-[![License](https://img.shields.io/pypi/l/bridgekit)](https://github.com/getbridgekit/bridgekit/blob/main/LICENSE)
 
 Data scientists are not being replaced — they're being asked to do more with less context, less time, and more pressure to be right. Bridgekit is a growing suite of small, focused tools that bring AI into your existing workflow to sharpen your thinking, catch your blind spots, and level up your craft.
 
