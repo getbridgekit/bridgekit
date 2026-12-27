@@ -191,6 +191,29 @@ class TestCompareDefaultProviders:
 
 
 class TestCompareSynthesis:
+    def test_synthesis_uses_selected_provider_and_model_without_anthropic(self):
+        from bridgekit.compare import compare
+        from bridgekit.config import Provider
+
+        with patch("bridgekit.compare._call_tool", return_value="output"):
+            with patch("bridgekit.compare.create_message", return_value=FAKE_SUMMARY) as create:
+                result = compare("Some analysis.", providers=["ollama", "gemini"], model_a="local-model")
+
+        assert create.call_args.kwargs["provider"] is Provider.OLLAMA
+        assert create.call_args.kwargs["model"] == "local-model"
+        assert FAKE_SUMMARY in result
+
+    def test_synthesis_keeps_anthropic_when_selected_second(self):
+        from bridgekit.compare import compare
+        from bridgekit.config import Provider
+
+        with patch("bridgekit.compare._call_tool", return_value="output"):
+            with patch("bridgekit.compare.create_message", return_value=FAKE_SUMMARY) as create:
+                compare("Some analysis.", providers=["openai", "anthropic"])
+
+        assert create.call_args.kwargs["provider"] is Provider.ANTHROPIC
+        assert create.call_args.kwargs.get("model") is None
+
     def test_synthesize_called_once(self):
         with patch("bridgekit.compare._call_tool", side_effect=_make_call_tool_side_effect(DEFAULT_RESPONSES)):
             with patch("bridgekit.compare._synthesize", return_value=FAKE_SUMMARY) as mock_syn:

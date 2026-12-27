@@ -36,12 +36,16 @@ def _call_tool(tool_name: str, text: str, provider: str, model, kwargs: dict) ->
 
 def _synthesize(results: list) -> str:
     (provider_a, model_a, output_a), (provider_b, model_b, output_b) = results
+    selected = [parse_provider(provider_a), parse_provider(provider_b)]
+    synthesis_provider = Provider.ANTHROPIC if Provider.ANTHROPIC in selected else selected[0]
+    synthesis_model = None if synthesis_provider is Provider.ANTHROPIC else model_a
     user_message = (
         f"OUTPUT 1 ({provider_a.upper()} / {model_a}):\n{output_a}\n\n"
         f"OUTPUT 2 ({provider_b.upper()} / {model_b}):\n{output_b}"
     )
     return create_message(
-        provider=Provider.ANTHROPIC,
+        provider=synthesis_provider,
+        model=synthesis_model,
         system_prompt=SYNTHESIS_PROMPT,
         user_message=user_message,
         max_tokens=512,
