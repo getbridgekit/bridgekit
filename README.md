@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/getbridgekit/bridgekit/main/assets/banner.png" alt="Bridgekit: AI tools that make you a better data scientist, not a redundant one." width="100%"/>
+  <img src="https://cdn.jsdelivr.net/gh/getbridgekit/bridgekit@main/assets/banner.png" alt="Bridgekit: AI tools that make you a better data scientist, not a redundant one." width="100%"/>
 </p>
 
 <p align="center">
