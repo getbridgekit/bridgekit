@@ -5,6 +5,8 @@ from .planner import plan
 from .reviewer import evaluate
 from .redteam import redteam
 from .search import ask
+from .summarize import summarize
+from .compare import compare
 
 
 def _positive_int(value: str) -> int:
@@ -76,6 +78,29 @@ def _cmd_search(args: argparse.Namespace) -> None:
     print(result)
 
 
+def _cmd_summarize(args: argparse.Namespace) -> None:
+    result = summarize(
+        text=args.text,
+        audience=args.audience,
+        provider=args.provider,
+        model=args.model,
+        max_tokens=args.max_tokens,
+    )
+    print(result)
+
+
+def _cmd_compare(args: argparse.Namespace) -> None:
+    result = compare(
+        text=args.text,
+        tool=args.tool,
+        providers=args.providers,
+        model_a=args.model_a,
+        model_b=args.model_b,
+        max_tokens=args.max_tokens,
+    )
+    print(result)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="bridgekit",
@@ -112,6 +137,25 @@ def main() -> None:
     p_search.add_argument("--text", help="Raw text to search instead of a folder")
     _add_provider_args(p_search)
     p_search.set_defaults(func=_cmd_search)
+
+    # summarize
+    p_summarize = sub.add_parser("summarize", help="Summarize an analysis for an audience")
+    p_summarize.add_argument("text", help="The analysis text to summarize")
+    p_summarize.add_argument("--audience", help="Intended audience (e.g. board)")
+    _add_provider_args(p_summarize)
+    p_summarize.set_defaults(func=_cmd_summarize)
+
+    # compare
+    p_compare = sub.add_parser("compare", help="Compare two providers' analysis outputs")
+    p_compare.add_argument("text", help="The analysis text or question to compare")
+    p_compare.add_argument("--tool", choices=["evaluate", "plan", "redteam"], default="evaluate")
+    p_compare.add_argument("--providers", nargs=2, metavar=("PROVIDER_A", "PROVIDER_B"),
+                           help="Two providers to compare (default: anthropic openai)")
+    p_compare.add_argument("--model-a", help="Model for the first provider")
+    p_compare.add_argument("--model-b", help="Model for the second provider")
+    p_compare.add_argument("--max-tokens", type=_positive_int, default=1024,
+                           help="Maximum tokens per analysis response (default: 1024)")
+    p_compare.set_defaults(func=_cmd_compare)
 
     args = parser.parse_args()
     try:
