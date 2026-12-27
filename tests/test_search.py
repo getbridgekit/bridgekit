@@ -56,7 +56,7 @@ class TestAskReturnsString:
             with patch("anthropic.Anthropic") as MockAnthropic, \
                  patch("chromadb.Client", mock_chromadb.Client), \
                  patch(
-                     "chromadb.utils.embedding_functions.SentenceTransformerEmbeddingFunction",
+                     "bridgekit.search.SentenceTransformerEmbeddingFunction",
                      mock_ef,
                  ):
                 mock_client = MagicMock()
@@ -66,6 +66,7 @@ class TestAskReturnsString:
                 from bridgekit.search import ask
                 result = ask("What was the conversion rate?", text="The conversion rate increased by 12%.")
 
+        mock_ef.assert_called_once_with(model_name="all-MiniLM-L6-v2")
         assert isinstance(result, str)
         assert len(result) > 0
 
@@ -75,7 +76,7 @@ class TestAskReturnsString:
             with patch("anthropic.Anthropic") as MockAnthropic, \
                  patch("chromadb.Client", mock_chromadb.Client), \
                  patch(
-                     "chromadb.utils.embedding_functions.SentenceTransformerEmbeddingFunction",
+                     "bridgekit.search.SentenceTransformerEmbeddingFunction",
                      mock_ef,
                  ):
                 mock_client = MagicMock()
@@ -107,19 +108,27 @@ class TestAskMissingSourceAndText:
 class TestAskMissingApiKey:
     """ask() should raise EnvironmentError when ANTHROPIC_API_KEY is absent."""
 
-    def test_raises_environment_error_when_key_missing(self):
-        env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
-        with patch.dict(os.environ, env, clear=True):
-            from bridgekit.search import ask
-            with pytest.raises(EnvironmentError):
-                ask("What happened?", text="Some text about results.")
+    @pytest.fixture
+    def fake_search_index(self, monkeypatch):
+        # Search builds its index before creating the provider client. Stub the
+        # index so these tests exercise the real API-key check without a model.
+        mock_chromadb, mock_ef = _make_mock_chromadb()
+        monkeypatch.setattr("bridgekit.search.chromadb.Client", mock_chromadb.Client)
+        monkeypatch.setattr("bridgekit.search.SentenceTransformerEmbeddingFunction", mock_ef)
 
-    def test_error_message_mentions_key(self):
-        env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
-        with patch.dict(os.environ, env, clear=True):
-            from bridgekit.search import ask
-            with pytest.raises(EnvironmentError, match="ANTHROPIC_API_KEY"):
-                ask("What happened?", text="Some text about results.")
+    def test_raises_environment_error_when_key_missing(self, monkeypatch, fake_search_index):
+        from bridgekit.search import ask
+
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+        with pytest.raises(EnvironmentError):
+            ask("What happened?", text="Some text about results.")
+
+    def test_error_message_mentions_key(self, monkeypatch, fake_search_index):
+        from bridgekit.search import ask
+
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+        with pytest.raises(EnvironmentError, match="ANTHROPIC_API_KEY"):
+            ask("What happened?", text="Some text about results.")
 
 
 class TestAskWithTextInput:
@@ -133,7 +142,7 @@ class TestAskWithTextInput:
             with patch("anthropic.Anthropic") as MockAnthropic, \
                  patch("chromadb.Client", mock_chromadb.Client), \
                  patch(
-                     "chromadb.utils.embedding_functions.SentenceTransformerEmbeddingFunction",
+                     "bridgekit.search.SentenceTransformerEmbeddingFunction",
                      mock_ef,
                  ):
                 mock_client = MagicMock()
@@ -154,7 +163,7 @@ class TestAskWithTextInput:
             with patch("anthropic.Anthropic") as MockAnthropic, \
                  patch("chromadb.Client", mock_chromadb.Client), \
                  patch(
-                     "chromadb.utils.embedding_functions.SentenceTransformerEmbeddingFunction",
+                     "bridgekit.search.SentenceTransformerEmbeddingFunction",
                      mock_ef,
                  ):
                 mock_client = MagicMock()
@@ -185,7 +194,7 @@ class TestAskWithSourceFolder:
                 with patch("anthropic.Anthropic") as MockAnthropic, \
                      patch("chromadb.Client", mock_chromadb.Client), \
                      patch(
-                         "chromadb.utils.embedding_functions.SentenceTransformerEmbeddingFunction",
+                         "bridgekit.search.SentenceTransformerEmbeddingFunction",
                          mock_ef,
                      ):
                     mock_client = MagicMock()
@@ -210,7 +219,7 @@ class TestAskWithSourceFolder:
                 with patch("anthropic.Anthropic") as MockAnthropic, \
                      patch("chromadb.Client", mock_chromadb.Client), \
                      patch(
-                         "chromadb.utils.embedding_functions.SentenceTransformerEmbeddingFunction",
+                         "bridgekit.search.SentenceTransformerEmbeddingFunction",
                          mock_ef,
                      ):
                     mock_client = MagicMock()
@@ -230,7 +239,7 @@ class TestAskWithSourceFolder:
             with patch("anthropic.Anthropic") as MockAnthropic, \
                  patch("chromadb.Client", mock_chromadb.Client), \
                  patch(
-                     "chromadb.utils.embedding_functions.SentenceTransformerEmbeddingFunction",
+                     "bridgekit.search.SentenceTransformerEmbeddingFunction",
                      mock_ef,
                  ):
                 mock_client = MagicMock()
@@ -251,7 +260,7 @@ class TestAskWithSourceFolder:
             with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test-key"}):
                 with patch("chromadb.Client", mock_chromadb.Client), \
                      patch(
-                         "chromadb.utils.embedding_functions.SentenceTransformerEmbeddingFunction",
+                         "bridgekit.search.SentenceTransformerEmbeddingFunction",
                          mock_ef,
                      ):
                     from bridgekit.search import ask
@@ -268,7 +277,7 @@ class TestAskMaxTokens:
             with patch("anthropic.Anthropic") as MockAnthropic, \
                  patch("chromadb.Client", mock_chromadb.Client), \
                  patch(
-                     "chromadb.utils.embedding_functions.SentenceTransformerEmbeddingFunction",
+                     "bridgekit.search.SentenceTransformerEmbeddingFunction",
                      mock_ef,
                  ):
                 mock_client = MagicMock()
@@ -287,7 +296,7 @@ class TestAskMaxTokens:
             with patch("anthropic.Anthropic") as MockAnthropic, \
                  patch("chromadb.Client", mock_chromadb.Client), \
                  patch(
-                     "chromadb.utils.embedding_functions.SentenceTransformerEmbeddingFunction",
+                     "bridgekit.search.SentenceTransformerEmbeddingFunction",
                      mock_ef,
                  ):
                 mock_client = MagicMock()
