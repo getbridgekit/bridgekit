@@ -74,8 +74,9 @@ export OPENROUTER_API_KEY=your_key_here
 
 ## Command line
 
-The Python package installs the `bridgekit` command. After setting up a provider above,
-try these examples in a terminal:
+The Python package installs the `bridgekit` command. These examples use Anthropic
+by default. If you set up OpenAI, add `--provider openai` to each command.
+For other providers, replace `openai` with the provider name.
 
 ```bash
 bridgekit plan "Did free shipping increase orders?" --data "Weekly orders by region" --goal "hypothesis testing"
@@ -87,6 +88,8 @@ bridgekit search "When did the pilot start?" --text "The free shipping pilot beg
 To search a folder of documents, replace `--text "…"` with `--source ./reports`.
 All four commands accept `--provider`, `--model` and `--max-tokens` (default 1024).
 Run `bridgekit plan --help` or substitute another command to see its options.
+
+---
 
 ## Getting Started
 
