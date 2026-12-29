@@ -86,6 +86,10 @@ bridgekit search "When did the pilot start?" --text "The free shipping pilot beg
 ```
 
 To search a folder of documents, replace `--text "…"` with `--source ./reports`.
+BridgeKit reads the files and creates embeddings locally, then sends your question
+and the matching passages to the selected provider. Only include documents you
+can share with that provider.
+
 All four commands accept `--provider`, `--model` and `--max-tokens` (default 1024).
 Run `bridgekit plan --help` or substitute another command to see its options.
 
