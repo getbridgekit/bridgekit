@@ -7,7 +7,7 @@ include = ["bridgekit*"]
 
 [project]
 name = "bridgekit"
-version = "0.3.14"
+version = "0.3.15"
 description = "AI tools that make you a better data scientist, not a redundant one."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -45,4 +45,5 @@ bridgekit = "bridgekit.cli:main"
 
 [project.urls]
 Homepage = "https://usebridgekit.com"
+Repository = "https://github.com/getbridgekit/bridgekit"
 Issues = "https://github.com/getbridgekit/bridgekit/issues"
