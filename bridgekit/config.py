@@ -16,7 +16,7 @@ class Provider(Enum):
 DEFAULT_MODELS = {
     Provider.ANTHROPIC: "claude-opus-4-8",
     Provider.OPENAI: "gpt-4o",
-    Provider.GEMINI: "gemini-1.5-pro",
+    Provider.GEMINI: "gemini-3.5-flash-lite",
     Provider.OLLAMA: "llama3.2",
     Provider.OPENROUTER: "deepseek/deepseek-v4-flash-0731:free",
 }

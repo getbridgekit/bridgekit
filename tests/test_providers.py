@@ -4,8 +4,10 @@ import types
 import pytest
 from unittest.mock import MagicMock, patch
 
+from bridgekit import plan
+from bridgekit.planner import SYSTEM_PROMPT
 from bridgekit.config import parse_provider, require_api_key, Provider
-from bridgekit.providers import OllamaClient, OpenAIClient, OpenRouterClient, create_client
+from bridgekit.providers import GeminiClient, OllamaClient, OpenAIClient, OpenRouterClient, create_client
 
 
 class TestParseProvider:
@@ -109,6 +111,52 @@ class TestRequireApiKey:
         env = {k: v for k, v in os.environ.items() if k != "OLLAMA_API_KEY"}
         with patch.dict(os.environ, env, clear=True):
             assert require_api_key(Provider.OLLAMA) is None
+
+
+@pytest.fixture
+def gemini_sdk():
+    google = types.ModuleType("google")
+    google.genai = MagicMock()
+    # Let the legacy provider reach the request assertions as well.
+    google.generativeai = MagicMock()
+    with patch.dict(sys.modules, {
+        "google": google,
+        "google.genai": google.genai,
+        "google.generativeai": google.generativeai,
+    }):
+        yield google.genai
+
+
+class TestGeminiClient:
+    def test_plan_with_defaults(self, gemini_sdk, monkeypatch):
+        monkeypatch.setenv("GOOGLE_API_KEY", "gemini-test")
+        generate = gemini_sdk.Client.return_value.models.generate_content
+        generate.return_value.text = "Compare churn before and after onboarding."
+        question = "Did onboarding changes reduce churn?"
+
+        result = plan(question, provider="gemini")
+
+        gemini_sdk.Client.assert_called_once_with(api_key="gemini-test")
+        generate.assert_called_once_with(
+            model="gemini-3.5-flash-lite",
+            contents=f"Question: {question}",
+            config={"system_instruction": SYSTEM_PROMPT, "max_output_tokens": 1024},
+        )
+        assert result == generate.return_value.text
+
+    def test_create_message_forwards_overrides(self, gemini_sdk):
+        generate = gemini_sdk.Client.return_value.models.generate_content
+        generate.return_value.text = "Custom response"
+        client = GeminiClient(api_key="gemini-test")
+
+        result = client.create_message("System prompt", "User message", model="gemini-custom", max_tokens=50)
+
+        generate.assert_called_once_with(
+            model="gemini-custom",
+            contents="User message",
+            config={"system_instruction": "System prompt", "max_output_tokens": 50},
+        )
+        assert result == "Custom response"
 
 
 class TestOllamaClient:

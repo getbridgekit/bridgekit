@@ -73,23 +73,17 @@ class GeminiClient(BaseProviderClient):
     
     def __init__(self, api_key: str):
         super().__init__(api_key)
-        import google.generativeai as genai
-        genai.configure(api_key=api_key)
-    
+        from google import genai
+
+        self.client = genai.Client(api_key=api_key)
+
     def create_message(self, system_prompt: str, user_message: str, model: str, max_tokens: int = 1024) -> str:
         """Create a message using Google's Gemini API."""
-        import google.generativeai as genai
-        
-        # Configure the model with system instruction
-        model_instance = genai.GenerativeModel(
-            model_name=model,
-            system_instruction=system_prompt,
-            generation_config=genai.types.GenerationConfig(
-                max_output_tokens=max_tokens,
-            )
+        response = self.client.models.generate_content(
+            model=model,
+            contents=user_message,
+            config={"system_instruction": system_prompt, "max_output_tokens": max_tokens},
         )
-        
-        response = model_instance.generate_content(user_message)
         return response.text
 
 
