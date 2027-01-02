@@ -544,7 +544,7 @@ from bridgekit import evaluate, plan, ask, redteam
 # Use OpenAI (default model: gpt-4o)
 print(evaluate("Your analysis here", provider="openai"))
 
-# Use Google Gemini (default model: gemini-1.5-pro)
+# Use Google Gemini (default model: gemini-3.5-flash-lite)
 print(plan("Your question here", provider="gemini"))
 
 # Use a local model via Ollama - free, private, no API key (default model: llama3.2)
@@ -571,7 +571,7 @@ Bridgekit automatically detects the provider from model names:
 **Default models by provider:**
 - Anthropic: `claude-opus-4-8`
 - OpenAI: `gpt-4o`
-- Gemini: `gemini-1.5-pro`
+- Gemini: `gemini-3.5-flash-lite`
 - Ollama: `llama3.2`
 - OpenRouter: `deepseek/deepseek-v4-flash-0731:free`
 
