@@ -84,6 +84,11 @@ class GeminiClient(BaseProviderClient):
             contents=user_message,
             config={"system_instruction": system_prompt, "max_output_tokens": max_tokens},
         )
+        if response.text is None:
+            raise ValueError(
+                f"Gemini returned no text. It may have reached max_tokens ({max_tokens}) before writing "
+                "an answer; try a higher max_tokens."
+            )
         return response.text
 
 

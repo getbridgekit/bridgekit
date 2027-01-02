@@ -158,6 +158,13 @@ class TestGeminiClient:
         )
         assert result == "Custom response"
 
+    def test_create_message_without_text_suggests_more_tokens(self, gemini_sdk):
+        gemini_sdk.Client.return_value.models.generate_content.return_value.text = None
+        client = GeminiClient(api_key="gemini-test")
+
+        with pytest.raises(ValueError, match=r"\(50\).*higher max_tokens"):
+            client.create_message("System prompt", "User message", model="gemini-custom", max_tokens=50)
+
 
 class TestOllamaClient:
     """OllamaClient talks to a local Ollama server and needs no API key."""
